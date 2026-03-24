@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NanoBanana2 Thumbnail Studio</title>
+    <meta name="description" content="AI画像生成モデル NanoBanana2 を活用したハイクオリティなサムネイル作成アプリ">
+    <link rel="stylesheet" href="style.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Noto+Sans+JP:wght@400;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <!-- 背景のエフェクト -->
+    <div class="bg-shape bg-shape-1"></div>
+    <div class="bg-shape bg-shape-2"></div>
+    <div class="bg-shape bg-shape-3"></div>
+
+    <div class="app-wrapper">
+        <!-- サイドバー -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">🍌</div>
+                <div class="brand-name">NanoBanana2<span>Studio</span></div>
+            </div>
+
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" id="nav-create">
+                    <span class="icon">✨</span> 作成する
+                </a>
+                <a href="#" class="nav-item" id="nav-settings">
+                    <span class="icon">⚙️</span> 設定
+                </a>
+            </nav>
+
+            <div class="credit">
+                Powered by Gemini 3.1
+            </div>
+        </aside>
+
+        <!-- メインコンテンツ -->
+        <main class="main-content">
+
+            <!-- ジェネレート画面 -->
+            <section id="view-create" class="view-section active">
+                <header class="section-header">
+                    <h1>サムネイルを作成</h1>
+                    <p>あなたのアイデアを言葉にして、魅力的なサムネイルを生成しましょう。</p>
+                </header>
+
+                <div class="workspace">
+                    <!-- 左側：コントロールパネル -->
+                    <div class="control-panel glass-panel">
+                        <div class="form-group">
+                            <label for="promptInput">プロンプト (どんな画像を作る？)</label>
+                            <textarea id="promptInput" rows="4"
+                                placeholder="例: サイバーパンクな街並みに立つ黄色いジャンパーの女の子、映画のような照明、高画質..."></textarea>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="ratioSelect">アスペクト比</label>
+                                <select id="ratioSelect">
+                                    <option value="16:9">16:9 (YouTube等)</option>
+                                    <option value="1:1">1:1 (Instagram)</option>
+                                    <option value="4:3">4:3 (汎用)</option>
+                                    <option value="9:16">9:16 (Shorts/TikTok)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="styleSelect">画風・スタイル</label>
+                                <select id="styleSelect">
+                                    <option value="">指定なし (プロンプト依存)</option>
+                                    <option value="anime">アニメ調</option>
+                                    <option value="photorealistic">実写・フォトリアル</option>
+                                    <option value="3d-render">3Dレンダー</option>
+                                    <option value="watercolor">水彩画風</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button id="generateBtn" class="btn-primary">
+                            <span class="btn-text">生成を開始する</span>
+                            <span class="spinner" id="genSpinner" style="display: none;"></span>
+                        </button>
+                        <div id="errorMessage" class="error-msg"></div>
+                    </div>
+
+                    <!-- 右側：プレビューパネル -->
+                    <div class="preview-panel glass-panel">
+                        <div class="preview-header">
+                            <h2>プレビュー</h2>
+                        </div>
+
+                        <div class="preview-area" id="previewArea">
+                            <!-- 未生成のプレースホルダー -->
+                            <div class="placeholder" id="previewPlaceholder">
+                                <div class="placeholder-icon">🖼️</div>
+                                <p>ここに生成された画像が表示されます</p>
+                            </div>
+
+                            <!-- 生成画像 -->
+                            <img id="resultImage" src="" alt="生成画像プレビュー" class="hidden">
+
+                            <!-- 画像のオーバーレイメニュー -->
+                            <div class="image-actions hidden" id="imageActions">
+                                <button id="downloadBtn" class="btn-secondary">
+                                    <span class="icon">📥</span> ダウンロード
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 設定画面 -->
+            <section id="view-settings" class="view-section">
+                <header class="section-header">
+                    <h1>API 設定</h1>
+                    <p>NanoBanana2 (Gemini Image API) への接続情報を設定します。この情報はブラウザ内にのみ保存されます。</p>
+                </header>
+
+                <div class="settings-panel glass-panel">
+                    <div class="form-group">
+                        <label for="apiKeyInput">APIキー (Gemini API)</label>
+                        <input type="password" id="apiKeyInput" placeholder="AIxxx...">
+                        <small class="help-text">Google AI Studioから取得したAPIキーを入力してください。</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="endpointInput">APIエンドポイント</label>
+                        <input type="text" id="endpointInput"
+                            placeholder="https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash:predict">
+                        <small class="help-text">使用するモデルのエンドポイントを指定します。通常は変更不要です。</small>
+                    </div>
+
+                    <button id="saveSettingsBtn" class="btn-primary" style="width: auto;">
+                        設定を保存する
+                    </button>
+                    <div id="settingsMessage" class="success-msg hidden">保存しました</div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
